@@ -42,11 +42,22 @@ namespace AddrKit.Editor
             using (new EditorGUILayout.HorizontalScope())
             {
                 AddrGUI.DrawPill($"{all.Count} live", all.Count == 0 ? Tone.Neutral : Tone.Info);
-                int global = all.Count(r => r.OwnerName == "Global");
-                if (global > 0) AddrGUI.DrawPill($"{global} global", Tone.Warn);
+                int global = all.Count(loadRecord => loadRecord.OwnerName == "Global");
+                if (global > 0)
+                {
+                    AddrGUI.DrawPill($"{global} global", Tone.Warn);
+                }
+
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Copy report", EditorStyles.miniButton, GUILayout.Width(80))) EditorGUIUtility.systemCopyBuffer = BuildReport(all);
-                if (GUILayout.Button("Release everything", EditorStyles.miniButton, GUILayout.Width(124))) Addr.ReleaseEverything();
+                if (GUILayout.Button("Copy report", EditorStyles.miniButton, GUILayout.Width(80)))
+                {
+                    EditorGUIUtility.systemCopyBuffer = BuildReport(all);
+                }
+
+                if (GUILayout.Button("Release everything", EditorStyles.miniButton, GUILayout.Width(124)))
+                {
+                    Addr.ReleaseEverything();
+                }
             }
 
             using (new EditorGUILayout.HorizontalScope())
@@ -62,13 +73,24 @@ namespace AddrKit.Editor
                 return;
             }
 
-            foreach (LoadRecord record in shown) DrawRecord(record);
+            foreach (LoadRecord record in shown)
+            {
+                DrawRecord(record);
+            }
         }
 
         bool Matches(LoadRecord record)
         {
-            if (kindFilter > 0 && record.Kind.ToString() != KindNames[kindFilter]) return false;
-            if (string.IsNullOrWhiteSpace(search)) return true;
+            if (kindFilter > 0 && record.Kind.ToString() != KindNames[kindFilter])
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                return true;
+            }
+
             string needle = search.Trim();
             return record.Key.IndexOf(needle, System.StringComparison.OrdinalIgnoreCase) >= 0
                 || record.OwnerName.IndexOf(needle, System.StringComparison.OrdinalIgnoreCase) >= 0;
@@ -88,11 +110,22 @@ namespace AddrKit.Editor
                 GUILayout.Label($"{record.AssetType?.Name}   ·   owner: {record.OwnerName}   ·   {record.Age:0.0}s",
                     record.OwnerName == "Global" ? new GUIStyle(AddrGUI.Hint) { fontStyle = FontStyle.Bold } : AddrGUI.Hint);
 
-                if (string.IsNullOrEmpty(record.StackTrace)) return;
+                if (string.IsNullOrEmpty(record.StackTrace))
+                {
+                    return;
+                }
+
                 bool open = expanded.Contains(record);
                 bool now = EditorGUILayout.Foldout(open, "Loaded from", true);
-                if (now) { expanded.Add(record); GUILayout.Label(record.StackTrace.Trim(), AddrGUI.Hint); }
-                else expanded.Remove(record);
+                if (now)
+                {
+                    expanded.Add(record);
+                    GUILayout.Label(record.StackTrace.Trim(), AddrGUI.Hint);
+                }
+                else
+                {
+                    expanded.Remove(record);
+                }
             }
         }
 
@@ -100,10 +133,13 @@ namespace AddrKit.Editor
         {
             var sb = new StringBuilder();
             sb.AppendLine($"AddrKit report: {records.Count} live load(s), Unity {Application.unityVersion}, t={Time.realtimeSinceStartup:0.0}s");
-            foreach (LoadRecord r in records)
+            foreach (LoadRecord loadRecord in records)
             {
-                sb.AppendLine($"- {r.Kind} '{r.Key}' [{r.AssetType?.Name}] owner={r.OwnerName} age={r.Age:0.0}s status={r.Status}");
-                if (!string.IsNullOrEmpty(r.StackTrace)) sb.AppendLine("    " + r.StackTrace.Trim().Replace("\n", "\n    "));
+                sb.AppendLine($"- {loadRecord.Kind} '{loadRecord.Key}' [{loadRecord.AssetType?.Name}] owner={loadRecord.OwnerName} age={loadRecord.Age:0.0}s status={loadRecord.Status}");
+                if (!string.IsNullOrEmpty(loadRecord.StackTrace))
+                {
+                    sb.AppendLine("    " + loadRecord.StackTrace.Trim().Replace("\n", "\n    "));
+                }
             }
             return sb.ToString();
         }

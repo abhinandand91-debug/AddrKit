@@ -14,7 +14,10 @@ namespace AddrKit.Editor
             view.Draw((AddrRuleSet)target);
 
             GUILayout.Space(4);
-            if (AddrGUI.PrimaryButton("Apply Rules")) AddrKitSetup.ApplyRules();
+            if (AddrGUI.PrimaryButton("Apply Rules"))
+            {
+                AddrKitSetup.ApplyRules();
+            }
         }
     }
 }

@@ -40,8 +40,13 @@ namespace AddrKit.Editor
 
         public static void Stop()
         {
-            try { listener?.Stop(); listener?.Close(); }
-            catch (ObjectDisposedException) { }
+            try
+            {
+                listener?.Stop();
+                listener?.Close();
+            }
+            catch (ObjectDisposedException)
+            { }
             listener = null;
         }
 
@@ -50,8 +55,14 @@ namespace AddrKit.Editor
             while (server.IsListening)
             {
                 HttpListenerContext context;
-                try { context = server.GetContext(); }
-                catch (Exception) { return; }   // listener stopped
+                try
+                {
+                    context = server.GetContext();
+                }
+                catch (Exception)
+                {
+                    return;
+                }   // listener stopped
 
                 try
                 {
@@ -71,8 +82,14 @@ namespace AddrKit.Editor
                         context.Response.OutputStream.Write(bytes, 0, bytes.Length);
                     }
                 }
-                catch (Exception) { context.Response.StatusCode = 500; }
-                finally { context.Response.Close(); }
+                catch (Exception)
+                {
+                    context.Response.StatusCode = 500;
+                }
+                finally
+                {
+                    context.Response.Close();
+                }
             }
         }
     }

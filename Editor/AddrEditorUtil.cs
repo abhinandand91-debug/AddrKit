@@ -30,7 +30,10 @@ namespace AddrKit.Editor
             foreach (string guid in AssetDatabase.FindAssets("t:" + typeof(T).Name))
             {
                 var asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid));
-                if (asset != null) result.Add(asset);
+                if (asset != null)
+                {
+                    result.Add(asset);
+                }
             }
             return result;
         }
@@ -40,7 +43,10 @@ namespace AddrKit.Editor
         public static AddrSettings GetOrCreateAddrSettings()
         {
             var existing = FindAddrSettings();
-            if (existing != null) return existing;
+            if (existing != null)
+            {
+                return existing;
+            }
 
             EnsureFolder(DefaultRoot + "/Resources");
             var created = ScriptableObject.CreateInstance<AddrSettings>();
@@ -52,9 +58,17 @@ namespace AddrKit.Editor
         /// <summary>Creates every missing folder in an "Assets/..." path.</summary>
         public static void EnsureFolder(string assetPath)
         {
-            if (AssetDatabase.IsValidFolder(assetPath)) return;
+            if (AssetDatabase.IsValidFolder(assetPath))
+            {
+                return;
+            }
+
             string parent = Path.GetDirectoryName(assetPath)?.Replace('\\', '/');
-            if (!string.IsNullOrEmpty(parent)) EnsureFolder(parent);
+            if (!string.IsNullOrEmpty(parent))
+            {
+                EnsureFolder(parent);
+            }
+
             AssetDatabase.CreateFolder(parent, Path.GetFileName(assetPath));
         }
 
@@ -64,11 +78,21 @@ namespace AddrKit.Editor
             var result = new List<AddressableAssetEntry>();
             foreach (var group in settings.groups)
             {
-                if (group == null) continue;
+                if (group == null)
+                {
+                    continue;
+                }
+
                 foreach (var entry in group.entries)
                 {
-                    if (AssetDatabase.IsValidFolder(entry.AssetPath)) entry.GatherAllAssets(result, false, true, false);
-                    else result.Add(entry);
+                    if (AssetDatabase.IsValidFolder(entry.AssetPath))
+                    {
+                        entry.GatherAllAssets(result, false, true, false);
+                    }
+                    else
+                    {
+                        result.Add(entry);
+                    }
                 }
             }
             return result;

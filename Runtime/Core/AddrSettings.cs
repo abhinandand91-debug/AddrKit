@@ -56,7 +56,11 @@ namespace AddrKit
         {
             get
             {
-                if (current != null) return current;
+                if (current != null)
+                {
+                    return current;
+                }
+
                 current = Resources.Load<AddrSettings>(ResourceName);
                 if (current == null)
                 {

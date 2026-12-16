@@ -22,28 +22,55 @@ namespace AddrKit.Editor
             if (addr == null || settings == null)
             {
                 using (new AddrGUI.CardScope("Not set up yet"))
-                    if (AddrGUI.PrimaryButton("Set Up AddrKit")) AddrKitSetup.RunSetup();
+                {
+                    if (AddrGUI.PrimaryButton("Set Up AddrKit"))
+                    {
+                        AddrKitSetup.RunSetup();
+                    }
+                }
+
                 return;
             }
 
             // Analyze once automatically the first time the page is shown.
-            if (!ranOnce) { findings = AddrAnalyzer.Run(settings, addr); ranOnce = true; }
+            if (!ranOnce)
+            {
+                findings = AddrAnalyzer.Run(settings, addr);
+                ranOnce = true;
+            }
 
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Space(4);
-                int errors = findings.Count(f => f.Severity == FindingSeverity.Error);
-                int warnings = findings.Count(f => f.Severity == FindingSeverity.Warning);
-                if (errors == 0 && warnings == 0) AddrGUI.DrawPill("All clear", Tone.Good);
-                if (errors > 0) AddrGUI.DrawPill($"{errors} error{(errors == 1 ? "" : "s")}", Tone.Bad);
-                if (warnings > 0) AddrGUI.DrawPill($"{warnings} warning{(warnings == 1 ? "" : "s")}", Tone.Warn);
+                int errors = findings.Count(candidate => candidate.Severity == FindingSeverity.Error);
+                int warnings = findings.Count(candidate => candidate.Severity == FindingSeverity.Warning);
+                if (errors == 0 && warnings == 0)
+                {
+                    AddrGUI.DrawPill("All clear", Tone.Good);
+                }
+
+                if (errors > 0)
+                {
+                    AddrGUI.DrawPill($"{errors} error{(errors == 1 ? "" : "s")}", Tone.Bad);
+                }
+
+                if (warnings > 0)
+                {
+                    AddrGUI.DrawPill($"{warnings} warning{(warnings == 1 ? "" : "s")}", Tone.Warn);
+                }
+
                 GUILayout.FlexibleSpace();
-                if (AddrGUI.Button("Run again", 22, GUILayout.Width(80))) findings = AddrAnalyzer.Run(settings, addr);
+                if (AddrGUI.Button("Run again", 22, GUILayout.Width(80)))
+                {
+                    findings = AddrAnalyzer.Run(settings, addr);
+                }
             }
             GUILayout.Space(4);
 
-            foreach (AnalyzerFinding finding in findings.OrderByDescending(f => f.Severity).ToList())
+            foreach (AnalyzerFinding finding in findings.OrderByDescending(candidate => candidate.Severity).ToList())
+            {
                 DrawFinding(finding, settings, addr);
+            }
         }
 
         void DrawFinding(AnalyzerFinding finding, UnityEditor.AddressableAssets.Settings.AddressableAssetSettings settings, AddrSettings addr)
@@ -61,10 +88,16 @@ namespace AddrKit.Editor
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     if (!string.IsNullOrEmpty(finding.AssetPath))
+                    {
                         GUILayout.Label(finding.AssetPath, AddrGUI.Hint);
+                    }
+
                     GUILayout.FlexibleSpace();
                     if (!string.IsNullOrEmpty(finding.AssetPath) && GUILayout.Button("Select", EditorStyles.miniButton, GUILayout.Width(50)))
+                    {
                         Selection.activeObject = AssetDatabase.LoadAssetAtPath<Object>(finding.AssetPath);
+                    }
+
                     if (finding.Fix != null && GUILayout.Button(finding.FixLabel, EditorStyles.miniButton, GUILayout.Width(130)))
                     {
                         finding.Fix();

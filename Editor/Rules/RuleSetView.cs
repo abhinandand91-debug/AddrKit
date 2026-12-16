@@ -39,14 +39,30 @@ namespace AddrKit.Editor
             }
 
             int remove = -1, moveUp = -1, moveDown = -1;
-            for (int i = 0; i < rules.arraySize; i++)
-                DrawRule(rules.GetArrayElementAtIndex(i), i, rules.arraySize, ref remove, ref moveUp, ref moveDown);
+            for (int index = 0; index < rules.arraySize; index++)
+            {
+                DrawRule(rules.GetArrayElementAtIndex(index), index, rules.arraySize, ref remove, ref moveUp, ref moveDown);
+            }
 
-            if (remove >= 0) rules.DeleteArrayElementAtIndex(remove);
-            if (moveUp > 0) rules.MoveArrayElement(moveUp, moveUp - 1);
-            if (moveDown >= 0 && moveDown < rules.arraySize - 1) rules.MoveArrayElement(moveDown, moveDown + 1);
+            if (remove >= 0)
+            {
+                rules.DeleteArrayElementAtIndex(remove);
+            }
 
-            if (serialized.ApplyModifiedProperties()) previews.Clear();
+            if (moveUp > 0)
+            {
+                rules.MoveArrayElement(moveUp, moveUp - 1);
+            }
+
+            if (moveDown >= 0 && moveDown < rules.arraySize - 1)
+            {
+                rules.MoveArrayElement(moveDown, moveDown + 1);
+            }
+
+            if (serialized.ApplyModifiedProperties())
+            {
+                previews.Clear();
+            }
         }
 
         void DrawRule(SerializedProperty rule, int index, int count, ref int remove, ref int moveUp, ref int moveDown)
@@ -61,12 +77,30 @@ namespace AddrKit.Editor
                 {
                     enabled.boolValue = EditorGUILayout.Toggle(enabled.boolValue, GUILayout.Width(16));
                     using (new EditorGUI.DisabledScope(!enabled.boolValue))
+                    {
                         EditorGUILayout.PropertyField(folder, GUIContent.none);
+                    }
+
                     using (new EditorGUI.DisabledScope(index == 0))
-                        if (GUILayout.Button("▲", EditorStyles.miniButtonLeft, GUILayout.Width(22))) moveUp = index;
+                    {
+                        if (GUILayout.Button("▲", EditorStyles.miniButtonLeft, GUILayout.Width(22)))
+                        {
+                            moveUp = index;
+                        }
+                    }
+
                     using (new EditorGUI.DisabledScope(index == count - 1))
-                        if (GUILayout.Button("▼", EditorStyles.miniButtonMid, GUILayout.Width(22))) moveDown = index;
-                    if (GUILayout.Button("✕", EditorStyles.miniButtonRight, GUILayout.Width(22))) remove = index;
+                    {
+                        if (GUILayout.Button("▼", EditorStyles.miniButtonMid, GUILayout.Width(22)))
+                        {
+                            moveDown = index;
+                        }
+                    }
+
+                    if (GUILayout.Button("✕", EditorStyles.miniButtonRight, GUILayout.Width(22)))
+                    {
+                        remove = index;
+                    }
                 }
 
                 using (new EditorGUI.DisabledScope(!enabled.boolValue))
@@ -75,13 +109,19 @@ namespace AddrKit.Editor
                     {
                         EditorGUILayout.LabelField("Group", GUILayout.Width(44));
                         group.stringValue = EditorGUILayout.TextField(group.stringValue);
-                        if (rule.FindPropertyRelative("remote").boolValue) AddrGUI.DrawPill("remote", Tone.Info);
+                        if (rule.FindPropertyRelative("remote").boolValue)
+                        {
+                            AddrGUI.DrawPill("remote", Tone.Info);
+                        }
                     }
                     DrawPreview(rule);
                 }
 
                 rule.isExpanded = EditorGUILayout.Foldout(rule.isExpanded, "Options", true);
-                if (rule.isExpanded) DrawOptions(rule);
+                if (rule.isExpanded)
+                {
+                    DrawOptions(rule);
+                }
             }
         }
 
@@ -126,16 +166,25 @@ namespace AddrKit.Editor
         void DrawLabels(SerializedProperty labels, string id)
         {
             var current = new List<string>();
-            for (int i = 0; i < labels.arraySize; i++) current.Add(labels.GetArrayElementAtIndex(i).stringValue);
+            for (int index = 0; index < labels.arraySize; index++)
+            {
+                current.Add(labels.GetArrayElementAtIndex(index).stringValue);
+            }
 
             string joined = string.Join(", ", current);
             EditorGUI.BeginChangeCheck();
             string edited = EditorGUILayout.TextField(new GUIContent("Labels", "Comma-separated, e.g. enemy, level1"), joined);
-            if (!EditorGUI.EndChangeCheck()) return;
+            if (!EditorGUI.EndChangeCheck())
+            {
+                return;
+            }
 
-            string[] parts = edited.Split(',').Select(p => p.Trim()).Where(p => p.Length > 0).ToArray();
+            string[] parts = edited.Split(',').Select(part => part.Trim()).Where(part => part.Length > 0).ToArray();
             labels.arraySize = parts.Length;
-            for (int i = 0; i < parts.Length; i++) labels.GetArrayElementAtIndex(i).stringValue = parts[i];
+            for (int partIndex = 0; partIndex < parts.Length; partIndex++)
+            {
+                labels.GetArrayElementAtIndex(partIndex).stringValue = parts[partIndex];
+            }
         }
 
         Preview GetPreview(SerializedProperty rule)
@@ -151,12 +200,16 @@ namespace AddrKit.Editor
 
             string key = $"{model.FolderPath}|{model.extensions}|{model.includeSubfolders}|{model.addressPrefix}|{model.addressMode}";
             if (previews.TryGetValue(key, out Preview cached) && EditorApplication.timeSinceStartup - cached.Time < 2.0)
+            {
                 return cached;
+            }
 
             List<string> paths = RuleApplier.FindAssets(model);
             var preview = new Preview { Count = paths.Count, Time = EditorApplication.timeSinceStartup };
             foreach (string path in paths.Take(3))
+            {
                 preview.Samples.Add(RuleApplier.ComputeAddress(model.addressMode, model.addressPrefix, model.FolderPath, path));
+            }
 
             previews[key] = preview;
             return preview;

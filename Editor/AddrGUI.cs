@@ -27,11 +27,16 @@ namespace AddrKit.Editor
         {
             switch (tone)
             {
-                case Tone.Good: return new Color(0.20f, 0.60f, 0.34f);
-                case Tone.Warn: return new Color(0.82f, 0.56f, 0.08f);
-                case Tone.Bad: return new Color(0.78f, 0.26f, 0.26f);
-                case Tone.Info: return new Color(0.24f, 0.48f, 0.80f);
-                default: return new Color(0.42f, 0.42f, 0.46f);
+                case Tone.Good:
+                    return new Color(0.20f, 0.60f, 0.34f);
+                case Tone.Warn:
+                    return new Color(0.82f, 0.56f, 0.08f);
+                case Tone.Bad:
+                    return new Color(0.78f, 0.26f, 0.26f);
+                case Tone.Info:
+                    return new Color(0.24f, 0.48f, 0.80f);
+                default:
+                    return new Color(0.42f, 0.42f, 0.46f);
             }
         }
 
@@ -82,7 +87,11 @@ namespace AddrKit.Editor
         {
             GUILayout.Space(4);
             GUILayout.Label(title, HeaderTitle);
-            if (!string.IsNullOrEmpty(subtitle)) GUILayout.Label(subtitle, HeaderSub);
+            if (!string.IsNullOrEmpty(subtitle))
+            {
+                GUILayout.Label(subtitle, HeaderSub);
+            }
+
             GUILayout.Space(6);
         }
 

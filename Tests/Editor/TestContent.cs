@@ -20,8 +20,12 @@ namespace AddrKit.Tests
             var settings = AddrEditorUtil.GetOrCreateAddressablesSettings();
             AddrEditorUtil.EnsureFolder(Folder);
 
-            var group = settings.FindGroup(GroupName) ?? settings.CreateGroup(GroupName, false, false, false, null,
-                typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
+            var group = settings.FindGroup(GroupName);
+            if (group == null)
+            {
+                group = settings.CreateGroup(GroupName, false, false, false, null,
+                    typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
+            }
 
             Add(settings, group, "Cube", PrimitiveType.Cube, TestKeys.Cube);
             Add(settings, group, "Sphere", PrimitiveType.Sphere, TestKeys.Sphere);
@@ -32,9 +36,15 @@ namespace AddrKit.Tests
         {
             KeyGenerator.Suspended = true;
             var settings = AddrEditorUtil.AddressablesSettings;
-            var group = settings?.FindGroup(GroupName);
-            if (group != null) settings.RemoveGroup(group);
-            settings?.RemoveLabel(TestKeys.Label);   // labels outlive their entries, so remove it explicitly
+            if (settings != null)
+            {
+                var group = settings.FindGroup(GroupName);
+                if (group != null)
+                {
+                    settings.RemoveGroup(group);
+                }
+                settings.RemoveLabel(TestKeys.Label);   // labels outlive their entries, so remove it explicitly
+            }
             AssetDatabase.DeleteAsset(Folder);
             AssetDatabase.SaveAssets();
 

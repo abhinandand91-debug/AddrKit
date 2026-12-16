@@ -14,29 +14,41 @@ namespace AddrKit
 
         bool loaded;
 
+        //--------- Unity Methods ------
         void Start()
         {
-            if (loadOnStart) Load();
-        }
-
-        public async void Load()
-        {
-            if (loaded || string.IsNullOrEmpty(sceneKey)) return;
-            try
+            if (loadOnStart)
             {
-                loaded = true;
-                await Addr.LoadScene(sceneKey, additive);
-            }
-            catch (AddrException e)
-            {
-                loaded = false;
-                Debug.LogError(e.Message, this);
+                Load();
             }
         }
 
         void OnDestroy()
         {
-            if (loaded && unloadOnDestroy && !Addr.IsQuitting) _ = Addr.UnloadScene(sceneKey);
+            if (loaded && unloadOnDestroy && !Addr.IsQuitting)
+            {
+                _ = Addr.UnloadScene(sceneKey);
+            }
+        }
+
+        //--------- Unity Methods ------
+        public async void Load()
+        {
+            if (loaded || string.IsNullOrEmpty(sceneKey))
+            {
+                return;
+            }
+
+            try
+            {
+                loaded = true;
+                await Addr.LoadScene(sceneKey, additive);
+            }
+            catch (AddrException exception)
+            {
+                loaded = false;
+                Debug.LogError(exception.Message, this);
+            }
         }
     }
 }

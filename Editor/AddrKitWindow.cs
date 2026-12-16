@@ -21,19 +21,14 @@ namespace AddrKit.Editor
         Vector2 scroll;
         string version;
 
-        public static void Open()
-        {
-            var window = GetWindow<AddrKitWindow>("AddrKit");
-            window.minSize = new Vector2(460, 420);
-        }
-
+        //--------- Unity Methods ------
         void OnEnable()
         {
             tabs = new IAddrTab[]
             {
                 new SetupTab(), new RulesTab(), new KeysTab(), new AnalyzeTab(), new BuildTab(), new DebugTab()
             };
-            titles = System.Array.ConvertAll(tabs, t => t.Title);
+            titles = System.Array.ConvertAll(tabs, input => input.Title);
             selected = Mathf.Clamp(SessionState.GetInt(TabPref, 0), 0, tabs.Length - 1);
             version = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(Addr).Assembly)?.version ?? "dev";
         }
@@ -50,6 +45,22 @@ namespace AddrKit.Editor
             EditorGUILayout.EndScrollView();
         }
 
+        // The Debug tab shows live data, so refresh it a few times a second while playing.
+        void OnInspectorUpdate()
+        {
+            if (selected == tabs.Length - 1 && Application.isPlaying)
+            {
+                Repaint();
+            }
+        }
+
+        //--------- Unity Methods ------
+        public static void Open()
+        {
+            var window = GetWindow<AddrKitWindow>("AddrKit");
+            window.minSize = new Vector2(460, 420);
+        }
+
         void DrawTopBar()
         {
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
@@ -57,18 +68,19 @@ namespace AddrKit.Editor
                 GUILayout.Label("AddrKit", EditorStyles.boldLabel);
                 GUILayout.Label("v" + version, EditorStyles.miniLabel);
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Docs", EditorStyles.toolbarButton, GUILayout.Width(46))) AddrGUI.OpenDocs();
+                if (GUILayout.Button("Docs", EditorStyles.toolbarButton, GUILayout.Width(46)))
+                {
+                    AddrGUI.OpenDocs();
+                }
             }
 
             int chosen = GUILayout.Toolbar(selected, titles, GUILayout.Height(26));
-            if (chosen != selected) SelectTab(chosen);
-            GUILayout.Space(2);
-        }
+            if (chosen != selected)
+            {
+                SelectTab(chosen);
+            }
 
-        // The Debug tab shows live data, so refresh it a few times a second while playing.
-        void OnInspectorUpdate()
-        {
-            if (selected == tabs.Length - 1 && Application.isPlaying) Repaint();
+            GUILayout.Space(2);
         }
 
         public void SelectTab(int index)

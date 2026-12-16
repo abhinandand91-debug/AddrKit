@@ -35,7 +35,11 @@ namespace AddrKit
             var record = Track(key, typeof(T), LoadKind.Asset, handle, owner);
 
             T result = await Complete(handle, record, key, cancellation);
-            if (record.Released) return null;
+            if (record.Released)
+            {
+                return null;
+            }
+
             record.Asset = result;
             return result;
         }
@@ -57,7 +61,11 @@ namespace AddrKit
             var record = Track(key, typeof(GameObject), LoadKind.Instance, handle, owner);
 
             GameObject instance = await Complete(handle, record, key, cancellation);
-            if (record.Released) return null;
+            if (record.Released)
+            {
+                return null;
+            }
+
             record.Instance = instance;
             return instance;
         }
@@ -70,15 +78,30 @@ namespace AddrKit
             var locationsHandle = Addressables.LoadResourceLocationsAsync(label, typeof(GameObject));
             IList<UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation> locations = await locationsHandle.Task;
             var keys = new List<string>();
-            foreach (var location in locations) keys.Add(location.PrimaryKey);
+            foreach (var location in locations)
+            {
+                keys.Add(location.PrimaryKey);
+            }
+
             Addressables.Release(locationsHandle);
 
             var tasks = new List<Task<GameObject>>();
-            foreach (string key in keys) tasks.Add(Spawn(key, parameters, owner, cancellation));
+            foreach (string key in keys)
+            {
+                tasks.Add(Spawn(key, parameters, owner, cancellation));
+            }
+
             GameObject[] spawned = await Task.WhenAll(tasks);
 
             var result = new List<GameObject>();
-            foreach (GameObject go in spawned) if (go != null) result.Add(go);
+            foreach (GameObject go in spawned)
+            {
+                if (go != null)
+                {
+                    result.Add(go);
+                }
+            }
+
             return result;
         }
 
@@ -95,7 +118,7 @@ namespace AddrKit
 
         public async Task UnloadScene(object key)
         {
-            LoadRecord record = records.Find(r => r.Kind == LoadKind.Scene && Equals(r.Key, key?.ToString()));
+            LoadRecord record = records.Find(candidate => candidate.Kind == LoadKind.Scene && Equals(candidate.Key, key?.ToString()));
             if (record == null)
             {
                 AddrLog.Warn($"UnloadScene: no scene loaded through AddrKit with key '{key}'.");
@@ -104,16 +127,22 @@ namespace AddrKit
 
             record.Released = true;
             records.Remove(record);
-            if (record.Handle.IsValid()) await Addressables.UnloadSceneAsync(record.Handle).Task;
+            if (record.Handle.IsValid())
+            {
+                await Addressables.UnloadSceneAsync(record.Handle).Task;
+            }
         }
 
         // ---------------------------------------------------------------- releasing
 
         public void Despawn(GameObject instance)
         {
-            if (instance == null) return;
+            if (instance == null)
+            {
+                return;
+            }
 
-            LoadRecord record = records.Find(r => r.Instance == instance);
+            LoadRecord record = records.Find(candidate => candidate.Instance == instance);
             if (record == null)
             {
                 AddrLog.Warn($"Despawn: '{instance.name}' was not spawned by AddrKit. Destroying it normally.");
@@ -125,9 +154,12 @@ namespace AddrKit
 
         public void Unload(Object asset)
         {
-            if (asset == null) return;
+            if (asset == null)
+            {
+                return;
+            }
 
-            LoadRecord record = records.Find(r => ReferenceEquals(r.Asset, asset));
+            LoadRecord record = records.Find(candidate => ReferenceEquals(candidate.Asset, asset));
             if (record == null)
             {
                 AddrLog.Warn($"Unload: '{asset.name}' was not loaded by AddrKit.");
@@ -140,14 +172,18 @@ namespace AddrKit
         {
             object target = owner ?? Global;
             // Copy first: releasing mutates the list.
-            foreach (LoadRecord record in records.FindAll(r => ReferenceEquals(r.Owner, target)))
+            foreach (LoadRecord record in records.FindAll(candidate => ReferenceEquals(candidate.Owner, target)))
+            {
                 ReleaseRecord(record);
+            }
         }
 
         public void ReleaseAll()
         {
             foreach (LoadRecord record in records.ToArray())
+            {
                 ReleaseRecord(record);
+            }
         }
 
         // ---------------------------------------------------------------- downloading
@@ -165,7 +201,9 @@ namespace AddrKit
                 }
 
                 if (handle.Status != AsyncOperationStatus.Succeeded)
+                {
                     throw AddrException.ForKey(keyOrLabel, handle.OperationException);
+                }
 
                 onProgress?.Invoke(1f);
             }
@@ -243,8 +281,14 @@ namespace AddrKit
             // Cancelling is just "release this record now"; the checks below then see it was released.
             using (cancellation.Register(() => ReleaseRecord(record)))
             {
-                try { result = await handle.Task; }
-                catch (Exception e) { error = e; }
+                try
+                {
+                    result = await handle.Task;
+                }
+                catch (Exception exception)
+                {
+                    error = exception;
+                }
             }
 
             // A released handle is invalid: do not touch it.
@@ -266,23 +310,42 @@ namespace AddrKit
 
         void ReleaseRecord(LoadRecord record)
         {
-            if (record.Released) return;
+            if (record.Released)
+            {
+                return;
+            }
+
             record.Released = true;
             records.Remove(record);
 
             switch (record.Kind)
             {
                 case LoadKind.Instance:
-                    if (record.Instance != null) Addressables.ReleaseInstance(record.Instance);
-                    else if (record.Handle.IsValid()) Addressables.Release(record.Handle);
+                    if (record.Instance != null)
+                    {
+                        Addressables.ReleaseInstance(record.Instance);
+                    }
+                    else if (record.Handle.IsValid())
+                    {
+                        Addressables.Release(record.Handle);
+                    }
+
                     break;
 
                 case LoadKind.Scene:
-                    if (record.Handle.IsValid()) Addressables.UnloadSceneAsync(record.Handle);
+                    if (record.Handle.IsValid())
+                    {
+                        Addressables.UnloadSceneAsync(record.Handle);
+                    }
+
                     break;
 
                 default:
-                    if (record.Handle.IsValid()) Addressables.Release(record.Handle);
+                    if (record.Handle.IsValid())
+                    {
+                        Addressables.Release(record.Handle);
+                    }
+
                     break;
             }
             AddrLog.Verbose($"Released: {record}");
@@ -291,14 +354,25 @@ namespace AddrKit
         static string DescribeOwner(object owner)
         {
             if (owner is Object unityObject)
+            {
                 return unityObject != null ? $"{unityObject.name} ({unityObject.GetType().Name})" : "<destroyed>";
+            }
+
             return owner.ToString();
         }
 
         static string CaptureStack()
         {
-            if (!AddrSettings.Current.trackStackTraces) return null;
-            if (!Application.isEditor && !Debug.isDebugBuild) return null;
+            if (!AddrSettings.Current.trackStackTraces)
+            {
+                return null;
+            }
+
+            if (!Application.isEditor && !Debug.isDebugBuild)
+            {
+                return null;
+            }
+
             return new System.Diagnostics.StackTrace(3, true).ToString();
         }
     }

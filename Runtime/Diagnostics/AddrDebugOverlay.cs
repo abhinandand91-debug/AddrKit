@@ -15,27 +15,19 @@ namespace AddrKit
         IReadOnlyList<LoadRecord> records = new List<LoadRecord>();
         float nextRefresh;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void AutoCreate()
-        {
-            if (!Application.isEditor && !Debug.isDebugBuild) return;
-            if (!AddrSettings.Current.createDebugOverlay) return;
-            if (FindFirstObjectByType<AddrDebugOverlay>() != null) return;
-
-            var go = new GameObject("AddrKit Overlay") { hideFlags = HideFlags.HideAndDontSave };
-            DontDestroyOnLoad(go);
-            go.AddComponent<AddrDebugOverlay>();
-        }
-
+        //--------- Unity Methods ------
         void OnGUI()
         {
-            Event e = Event.current;
-            if (e.type == EventType.KeyDown && e.keyCode == AddrSettings.Current.overlayKey)
+            Event currentEvent = Event.current;
+            if (currentEvent.type == EventType.KeyDown && currentEvent.keyCode == AddrSettings.Current.overlayKey)
             {
                 visible = !visible;
-                e.Use();
+                currentEvent.Use();
             }
-            if (!visible) return;
+            if (!visible)
+            {
+                return;
+            }
 
             if (Time.unscaledTime >= nextRefresh)
             {
@@ -55,18 +47,49 @@ namespace AddrKit
             var text = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, normal = { textColor = new Color(0.86f, 0.88f, 0.9f) } };
 
             int global = 0;
-            foreach (LoadRecord r in records) if (r.OwnerName == "Global") global++;
+            foreach (LoadRecord loadRecord in records)
+            {
+                if (loadRecord.OwnerName == "Global")
+                {
+                    global++;
+                }
+            }
+
             GUILayout.Label($"<b>AddrKit</b>   {records.Count} live" + (global > 0 ? $"   <color=#ffb454>{global} global</color>" : "") +
                             $"   <color=#7d8590>hide: {AddrSettings.Current.overlayKey}</color>", text);
 
             scroll = GUILayout.BeginScrollView(scroll);
-            foreach (LoadRecord r in records)
+            foreach (LoadRecord loadRecord in records)
             {
-                string owner = r.OwnerName == "Global" ? "<color=#ffb454>Global</color>" : r.OwnerName;
-                GUILayout.Label($"<color=#7d8590>{r.Kind}</color>  <b>{r.Key}</b>\n<color=#7d8590>owner</color> {owner}   <color=#7d8590>{r.Age:0.0}s</color>", text);
+                string owner = loadRecord.OwnerName == "Global" ? "<color=#ffb454>Global</color>" : loadRecord.OwnerName;
+                GUILayout.Label($"<color=#7d8590>{loadRecord.Kind}</color>  <b>{loadRecord.Key}</b>\n<color=#7d8590>owner</color> {owner}   <color=#7d8590>{loadRecord.Age:0.0}s</color>", text);
             }
             GUILayout.EndScrollView();
             GUILayout.EndArea();
+        }
+
+        //--------- Unity Methods ------
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void AutoCreate()
+        {
+            if (!Application.isEditor && !Debug.isDebugBuild)
+            {
+                return;
+            }
+
+            if (!AddrSettings.Current.createDebugOverlay)
+            {
+                return;
+            }
+
+            if (FindFirstObjectByType<AddrDebugOverlay>() != null)
+            {
+                return;
+            }
+
+            var go = new GameObject("AddrKit Overlay") { hideFlags = HideFlags.HideAndDontSave };
+            DontDestroyOnLoad(go);
+            go.AddComponent<AddrDebugOverlay>();
         }
     }
 }

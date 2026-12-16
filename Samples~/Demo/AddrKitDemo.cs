@@ -39,7 +39,8 @@ namespace AddrKit.Samples
         void Log(string text)
         {
             log.Add($"[{Time.time:0.0}s] {text}");
-            if (log.Count > 50) log.RemoveAt(0);
+            if (log.Count > 50)
+                log.RemoveAt(0);
             logScroll.y = float.MaxValue;
         }
 
@@ -49,14 +50,16 @@ namespace AddrKit.Samples
         async Task SpawnGoblin()
         {
             var go = await Addr.Spawn(Goblin, NextPosition(), Quaternion.identity, owner: this);
-            if (go != null) spawned.Add(go);
+            if (go != null)
+                spawned.Add(go);
             Log("Spawned Goblin (owner: this)");
         }
 
         // 2. Despawn one instance by hand.
         void DespawnLast()
         {
-            if (spawned.Count == 0) return;
+            if (spawned.Count == 0)
+                return;
             Addr.Despawn(spawned[spawned.Count - 1]);
             spawned.RemoveAt(spawned.Count - 1);
             Log("Despawned last");
@@ -81,7 +84,8 @@ namespace AddrKit.Samples
 
         void EndLevelScope()
         {
-            if (levelScope != null) levelScope.Dispose();
+            if (levelScope != null)
+                levelScope.Dispose();
             levelScope = null;
             spawned.RemoveAll(go => go == null);
             Log("Disposed scope: everything in it released");
@@ -139,7 +143,8 @@ namespace AddrKit.Samples
         // Buttons call this: errors are logged here instead of disappearing inside an async void.
         async void Run(Func<Task> action)
         {
-            try { await action(); }
+            try
+            { await action(); }
             catch (AddrException e) { Log(e.Message.Replace("\n", " ")); }
             catch (Exception e) { Debug.LogException(e); }
         }
@@ -178,7 +183,8 @@ namespace AddrKit.Samples
 
             GUILayout.Space(6);
             logScroll = GUILayout.BeginScrollView(logScroll, GUILayout.ExpandHeight(true));
-            foreach (var line in log) GUILayout.Label(line);
+            foreach (var line in log)
+                GUILayout.Label(line);
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
@@ -186,8 +192,10 @@ namespace AddrKit.Samples
         static void Row(string a, Action actionA, string b, Action actionB)
         {
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(a)) actionA();
-            if (GUILayout.Button(b)) actionB();
+            if (GUILayout.Button(a))
+                actionA();
+            if (GUILayout.Button(b))
+                actionB();
             GUILayout.EndHorizontal();
         }
     }

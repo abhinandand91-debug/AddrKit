@@ -21,15 +21,25 @@ namespace AddrKit.Editor
                 using (new AddrGUI.CardScope("No rule set yet"))
                 {
                     GUILayout.Label("Run Setup to create one, or use Assets > Create > AddrKit > Rule Set.", AddrGUI.Hint);
-                    if (AddrGUI.PrimaryButton("Run Setup")) AddrKitSetup.RunSetup();
+                    if (AddrGUI.PrimaryButton("Run Setup"))
+                    {
+                        AddrKitSetup.RunSetup();
+                    }
                 }
                 return;
             }
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (AddrGUI.Button("+ Add rule for selected folder", 26)) AddRuleForSelection(sets[0]);
-                if (AddrGUI.Button("Apply Rules", 26, GUILayout.Width(110))) AddrKitSetup.ApplyRules();
+                if (AddrGUI.Button("+ Add rule for selected folder", 26))
+                {
+                    AddRuleForSelection(sets[0]);
+                }
+
+                if (AddrGUI.Button("Apply Rules", 26, GUILayout.Width(110)))
+                {
+                    AddrKitSetup.ApplyRules();
+                }
             }
             GUILayout.Space(4);
 
@@ -40,7 +50,10 @@ namespace AddrKit.Editor
                     GUILayout.Label(set.name, AddrGUI.RowTitle);
                     GUILayout.Label(AssetDatabase.GetAssetPath(set), AddrGUI.Hint);
                     GUILayout.FlexibleSpace();
-                    if (GUILayout.Button("Select", EditorStyles.miniButton, GUILayout.Width(50))) Selection.activeObject = set;
+                    if (GUILayout.Button("Select", EditorStyles.miniButton, GUILayout.Width(50)))
+                    {
+                        Selection.activeObject = set;
+                    }
                 }
                 view.Draw(set);
             }

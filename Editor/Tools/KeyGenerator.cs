@@ -41,9 +41,21 @@ namespace AddrKit.Editor
         public static string ToIdentifier(string text)
         {
             string id = Regex.Replace(text ?? "", @"[^A-Za-z0-9_]", "_");
-            if (id.Length == 0) id = "_";
-            if (char.IsDigit(id[0])) id = "_" + id;
-            if (CSharpKeywords.Contains(id)) id = "@" + id;
+            if (id.Length == 0)
+            {
+                id = "_";
+            }
+
+            if (char.IsDigit(id[0]))
+            {
+                id = "_" + id;
+            }
+
+            if (CSharpKeywords.Contains(id))
+            {
+                id = "@" + id;
+            }
+
             return id;
         }
 
@@ -52,10 +64,14 @@ namespace AddrKit.Editor
         {
             var sb = new StringBuilder();
             bool upperNext = true;
-            foreach (char c in text ?? "")
+            foreach (char character in text ?? "")
             {
-                if (!char.IsLetterOrDigit(c)) { upperNext = true; continue; }
-                sb.Append(upperNext ? char.ToUpperInvariant(c) : c);
+                if (!char.IsLetterOrDigit(character))
+                {
+                    upperNext = true;
+                    continue;
+                }
+                sb.Append(upperNext ? char.ToUpperInvariant(character) : character);
                 upperNext = false;
             }
             return sb.Length == 0 ? text : sb.ToString();
@@ -65,13 +81,16 @@ namespace AddrKit.Editor
         public static string BuildSource(IEnumerable<string> addresses, IEnumerable<string> labels, string ns)
         {
             var root = new Node();
-            foreach (string address in addresses.Where(a => !string.IsNullOrEmpty(a)).Distinct())
+            foreach (string address in addresses.Where(candidate => !string.IsNullOrEmpty(candidate)).Distinct())
             {
                 Node node = root;
                 foreach (string part in address.Split('/'))
                 {
                     if (!node.Children.TryGetValue(part, out Node child))
+                    {
                         node.Children[part] = child = new Node();
+                    }
+
                     node = child;
                 }
                 node.Address = address;
@@ -101,8 +120,10 @@ namespace AddrKit.Editor
             sb.AppendLine();
 
             var labelRoot = new Node();
-            foreach (string label in labels.Where(l => !string.IsNullOrEmpty(l)).Distinct())
+            foreach (string label in labels.Where(candidate => !string.IsNullOrEmpty(candidate)).Distinct())
+            {
                 labelRoot.Children[ToPascalCase(label)] = new Node { Address = label };
+            }
 
             sb.AppendLine(Pad(indent) + "/// <summary>Addressable labels. Use with Addr.LoadAll and Addr.Preload.</summary>");
             sb.AppendLine(Pad(indent) + "public static class Labels");
@@ -110,7 +131,11 @@ namespace AddrKit.Editor
             WriteChildren(sb, labelRoot, "Labels", indent + 1);
             sb.AppendLine(Pad(indent) + "}");
 
-            if (hasNamespace) sb.AppendLine("}");
+            if (hasNamespace)
+            {
+                sb.AppendLine("}");
+            }
+
             return sb.ToString();
         }
 
@@ -146,8 +171,12 @@ namespace AddrKit.Editor
         static string Unique(string name, HashSet<string> used)
         {
             string candidate = name;
-            int i = 2;
-            while (!used.Add(candidate)) candidate = name + i++;
+            int index = 2;
+            while (!used.Add(candidate))
+            {
+                candidate = name + index++;
+            }
+
             return candidate;
         }
 
@@ -159,8 +188,8 @@ namespace AddrKit.Editor
         /// <summary>Reads the Addressables data and returns the source that would be written.</summary>
         public static string BuildSourceFromProject(AddressableAssetSettings settings, AddrSettings addr)
         {
-            var addresses = AddrEditorUtil.AllEntries(settings).Select(e => e.address);
-            var labels = settings.GetLabels().Where(l => l != "default");
+            var addresses = AddrEditorUtil.AllEntries(settings).Select(addressableAssetEntry => addressableAssetEntry.address);
+            var labels = settings.GetLabels().Where(label => label != "default");
             return BuildSource(addresses, labels, addr.keysNamespace);
         }
 
@@ -169,12 +198,18 @@ namespace AddrKit.Editor
         {
             var settings = AddrEditorUtil.AddressablesSettings;
             var addr = AddrEditorUtil.FindAddrSettings();
-            if (settings == null || addr == null) return false;
+            if (settings == null || addr == null)
+            {
+                return false;
+            }
 
             string source = BuildSourceFromProject(settings, addr);
             string path = addr.keysOutputPath;
 
-            if (File.Exists(path) && File.ReadAllText(path) == source) return false;
+            if (File.Exists(path) && File.ReadAllText(path) == source)
+            {
+                return false;
+            }
 
             AddrEditorUtil.EnsureFolder(Path.GetDirectoryName(path)?.Replace('\\', '/'));
             File.WriteAllText(path, source);
@@ -196,14 +231,25 @@ namespace AddrKit.Editor
 
         static void Schedule()
         {
-            if (pending) return;
+            if (pending)
+            {
+                return;
+            }
+
             pending = true;
             EditorApplication.delayCall += () =>
             {
                 pending = false;
-                if (KeyGenerator.Suspended || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return;
+                if (KeyGenerator.Suspended || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+                {
+                    return;
+                }
+
                 var addr = AddrEditorUtil.FindAddrSettings();
-                if (addr != null && addr.autoGenerateKeys) KeyGenerator.Generate();
+                if (addr != null && addr.autoGenerateKeys)
+                {
+                    KeyGenerator.Generate();
+                }
             };
         }
     }

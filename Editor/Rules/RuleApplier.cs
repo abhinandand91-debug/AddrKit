@@ -51,7 +51,11 @@ namespace AddrKit.Editor
             }
 
             prefix = (prefix ?? "").Trim();
-            if (prefix.Length > 0 && !prefix.EndsWith("/")) prefix += "/";
+            if (prefix.Length > 0 && !prefix.EndsWith("/"))
+            {
+                prefix += "/";
+            }
+
             return prefix + address;
         }
 
@@ -59,11 +63,24 @@ namespace AddrKit.Editor
         public static bool ExtensionAllowed(string extensionsCsv, string assetPath)
         {
             string ext = Path.GetExtension(assetPath).ToLowerInvariant();
-            if (NeverAddressable.Contains(ext)) return false;
-            if (string.IsNullOrWhiteSpace(extensionsCsv)) return true;
+            if (NeverAddressable.Contains(ext))
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(extensionsCsv))
+            {
+                return true;
+            }
 
             foreach (string part in extensionsCsv.Split(','))
-                if (string.Equals("." + part.Trim().TrimStart('.'), ext, StringComparison.OrdinalIgnoreCase)) return true;
+            {
+                if (string.Equals("." + part.Trim().TrimStart('.'), ext, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -74,14 +91,29 @@ namespace AddrKit.Editor
         {
             var result = new List<string>();
             string folderPath = rule.FolderPath;
-            if (string.IsNullOrEmpty(folderPath) || !AssetDatabase.IsValidFolder(folderPath)) return result;
+            if (string.IsNullOrEmpty(folderPath) || !AssetDatabase.IsValidFolder(folderPath))
+            {
+                return result;
+            }
 
             foreach (string guid in AssetDatabase.FindAssets("", new[] { folderPath }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (AssetDatabase.IsValidFolder(path)) continue;
-                if (!ExtensionAllowed(rule.extensions, path)) continue;
-                if (!rule.includeSubfolders && Path.GetDirectoryName(path)?.Replace('\\', '/') != folderPath) continue;
+                if (AssetDatabase.IsValidFolder(path))
+                {
+                    continue;
+                }
+
+                if (!ExtensionAllowed(rule.extensions, path))
+                {
+                    continue;
+                }
+
+                if (!rule.includeSubfolders && Path.GetDirectoryName(path)?.Replace('\\', '/') != folderPath)
+                {
+                    continue;
+                }
+
                 result.Add(path);
             }
             return result;
@@ -94,7 +126,11 @@ namespace AddrKit.Editor
 
             foreach (AddrRule rule in ruleSet.rules)
             {
-                if (!rule.enabled) continue;
+                if (!rule.enabled)
+                {
+                    continue;
+                }
+
                 if (rule.folder == null)
                 {
                     report.Warnings.Add("A rule has no folder assigned.");
@@ -108,7 +144,9 @@ namespace AddrKit.Editor
 
                 AddressableAssetGroup group = GetOrCreateGroup(settings, rule);
                 foreach (string path in FindAssets(rule))
+                {
                     ApplyToAsset(settings, rule, group, path, addressOwners, report);
+                }
             }
 
             settings.SetDirty(AddressableAssetSettings.ModificationEvent.BatchModification, null, true, true);
@@ -123,7 +161,10 @@ namespace AddrKit.Editor
             string address = ComputeAddress(rule.addressMode, rule.addressPrefix, rule.FolderPath, path);
 
             if (addressOwners.TryGetValue(address, out string other) && other != path)
+            {
                 report.Warnings.Add($"Address '{address}' is used by both '{other}' and '{path}'. Use a different address mode or prefix.");
+            }
+
             addressOwners[address] = path;
 
             var entry = settings.FindAssetEntry(guid);
@@ -131,30 +172,53 @@ namespace AddrKit.Editor
             bool changed = isNew || entry.parentGroup != group || entry.address != address;
 
             if (entry == null || entry.parentGroup != group)
+            {
                 entry = settings.CreateOrMoveEntry(guid, group, false, false);
+            }
+
             entry.address = address;
 
             foreach (string label in rule.labels)
             {
-                if (string.IsNullOrWhiteSpace(label)) continue;
-                if (!entry.labels.Contains(label)) changed = true;
+                if (string.IsNullOrWhiteSpace(label))
+                {
+                    continue;
+                }
+
+                if (!entry.labels.Contains(label))
+                {
+                    changed = true;
+                }
+
                 entry.SetLabel(label, true, true, false);
             }
 
-            if (isNew) report.Added++;
-            else if (changed) report.Updated++;
+            if (isNew)
+            {
+                report.Added++;
+            }
+            else if (changed)
+            {
+                report.Updated++;
+            }
         }
 
         // ---------------------------------------------------------------- groups
 
         public static AddressableAssetGroup GetOrCreateGroup(AddressableAssetSettings settings, AddrRule rule)
         {
-            var group = settings.FindGroup(rule.groupName)
-                        ?? settings.CreateGroup(rule.groupName, false, false, false, null,
-                            typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
+            var group = settings.FindGroup(rule.groupName);
+            if (group == null)
+            {
+                group = settings.CreateGroup(rule.groupName, false, false, false, null,
+                    typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
+            }
 
             var schema = group.GetSchema<BundledAssetGroupSchema>();
-            if (schema == null) return group;
+            if (schema == null)
+            {
+                return group;
+            }
 
             schema.BundleMode = rule.packing;
             schema.BuildPath.SetVariableByName(settings,

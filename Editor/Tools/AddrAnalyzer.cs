@@ -41,7 +41,10 @@ namespace AddrKit.Editor
             CheckStaleKeys(settings, addr, findings);
 
             if (findings.Count == 0)
+            {
                 findings.Add(new AnalyzerFinding { Severity = FindingSeverity.Info, Message = $"No problems found in {entries.Count} addressable asset(s)." });
+            }
+
             return findings;
         }
 
@@ -49,7 +52,10 @@ namespace AddrKit.Editor
         static void CheckStaleKeys(AddressableAssetSettings settings, AddrSettings addr, List<AnalyzerFinding> findings)
         {
             bool exists = File.Exists(addr.keysOutputPath);
-            if (exists && File.ReadAllText(addr.keysOutputPath) == KeyGenerator.BuildSourceFromProject(settings, addr)) return;
+            if (exists && File.ReadAllText(addr.keysOutputPath) == KeyGenerator.BuildSourceFromProject(settings, addr))
+            {
+                return;
+            }
 
             findings.Add(new AnalyzerFinding
             {
@@ -65,7 +71,7 @@ namespace AddrKit.Editor
 
         static void CheckDuplicateAddresses(List<AddressableAssetEntry> entries, List<AnalyzerFinding> findings)
         {
-            foreach (var group in entries.GroupBy(e => e.address).Where(g => g.Count() > 1))
+            foreach (var group in entries.GroupBy(entry => entry.address).Where(entry => entry.Count() > 1))
             {
                 findings.Add(new AnalyzerFinding
                 {
@@ -93,17 +99,31 @@ namespace AddrKit.Editor
 
                 foreach (string dependency in AssetDatabase.GetDependencies(entry.AssetPath, true))
                 {
-                    if (dependency == entry.AssetPath || !dependency.StartsWith("Assets/")) continue;
-                    if (dependency.EndsWith(".cs")) continue;
-                    if (settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(dependency)) != null) continue;
+                    if (dependency == entry.AssetPath || !dependency.StartsWith("Assets/"))
+                    {
+                        continue;
+                    }
+
+                    if (dependency.EndsWith(".cs"))
+                    {
+                        continue;
+                    }
+
+                    if (settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(dependency)) != null)
+                    {
+                        continue;
+                    }
 
                     if (!bundlesUsing.TryGetValue(dependency, out var bundles))
+                    {
                         bundlesUsing[dependency] = bundles = new HashSet<string>();
+                    }
+
                     bundles.Add(bundleId);
                 }
             }
 
-            foreach (var pair in bundlesUsing.Where(p => p.Value.Count > 1).OrderBy(p => p.Key))
+            foreach (var pair in bundlesUsing.Where(keyValuePair => keyValuePair.Value.Count > 1).OrderBy(keyValuePair => keyValuePair.Key))
             {
                 findings.Add(new AnalyzerFinding
                 {
@@ -122,10 +142,17 @@ namespace AddrKit.Editor
         public static void MakeShared(string assetPath)
         {
             var settings = AddrEditorUtil.AddressablesSettings;
-            if (settings == null) return;
+            if (settings == null)
+            {
+                return;
+            }
 
-            var group = settings.FindGroup(SharedGroupName) ?? settings.CreateGroup(SharedGroupName, false, false, false, null,
-                typeof(BundledAssetGroupSchema), typeof(UnityEditor.AddressableAssets.Settings.GroupSchemas.ContentUpdateGroupSchema));
+            var group = settings.FindGroup(SharedGroupName);
+            if (group == null)
+            {
+                group = settings.CreateGroup(SharedGroupName, false, false, false, null,
+                    typeof(BundledAssetGroupSchema), typeof(UnityEditor.AddressableAssets.Settings.GroupSchemas.ContentUpdateGroupSchema));
+            }
 
             var entry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(assetPath), group);
             entry.address = "Shared/" + Path.GetFileNameWithoutExtension(assetPath);
@@ -138,7 +165,11 @@ namespace AddrKit.Editor
             long limit = limitMB * 1024L * 1024L;
             foreach (var entry in entries)
             {
-                if (!File.Exists(entry.AssetPath)) continue;
+                if (!File.Exists(entry.AssetPath))
+                {
+                    continue;
+                }
+
                 long size = new FileInfo(entry.AssetPath).Length;
                 if (size > limit)
                 {

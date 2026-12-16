@@ -107,13 +107,15 @@ namespace AddrKit.Samples
         {
             string path = $"{Root}/Materials/{name}.mat";
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (existing != null) return existing;
+            if (existing != null)
+                return existing;
 
             var shader = Shader.Find("Universal Render Pipeline/Lit")
                          ?? Shader.Find("HDRP/Lit")
                          ?? Shader.Find("Standard");
             var material = new Material(shader) { color = color };
-            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", color);
             AssetDatabase.CreateAsset(material, path);
             return material;
         }
@@ -121,7 +123,8 @@ namespace AddrKit.Samples
         static void MakePrefab(string relativePath, PrimitiveType type, Material material)
         {
             string path = $"{Root}/{relativePath}.prefab";
-            if (File.Exists(path)) return;
+            if (File.Exists(path))
+                return;
 
             var go = GameObject.CreatePrimitive(type);
             go.name = Path.GetFileName(relativePath);
@@ -133,7 +136,8 @@ namespace AddrKit.Samples
         static void MakeLevel(string name, Color color)
         {
             string path = $"{Root}/Levels/{name}.unity";
-            if (File.Exists(path)) return;
+            if (File.Exists(path))
+                return;
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);

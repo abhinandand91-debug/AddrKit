@@ -54,7 +54,13 @@ namespace AddrKit
         public static bool Exists(string key)
         {
             foreach (var locator in Addressables.ResourceLocators)
-                if (locator.Locate(key, typeof(object), out _)) return true;
+            {
+                if (locator.Locate(key, typeof(object), out _))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -147,7 +153,10 @@ namespace AddrKit
         static object RuntimeKey(AssetReference reference)
         {
             if (reference == null || !reference.RuntimeKeyIsValid())
+            {
                 throw new AddrException("<AssetReference>", "The AssetReference is empty. Assign an asset in the Inspector.");
+            }
+
             return reference.RuntimeKey;
         }
     }

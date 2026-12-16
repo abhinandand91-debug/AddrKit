@@ -19,11 +19,16 @@ namespace AddrKit
         /// <summary>The spawned object, or null before it finishes loading.</summary>
         public GameObject Spawned { get; private set; }
 
+        //--------- Unity Methods ------
         async void Start()
         {
-            if (spawnOnStart) await Spawn();
+            if (spawnOnStart)
+            {
+                await Spawn();
+            }
         }
 
+        //--------- Unity Methods ------
         public async Task<GameObject> Spawn()
         {
             if (string.IsNullOrEmpty(key))
@@ -38,9 +43,9 @@ namespace AddrKit
                     ? await Addr.SpawnUnder(key, transform, this)
                     : await Addr.Spawn(key, transform.position, transform.rotation, this);
             }
-            catch (AddrException e)
+            catch (AddrException exception)
             {
-                Debug.LogError(e.Message, this);
+                Debug.LogError(exception.Message, this);
             }
             return Spawned;
         }

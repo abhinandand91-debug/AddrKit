@@ -30,8 +30,15 @@ namespace AddrKit.Tests
         /// <summary>Lets a UnityTest wait for a Task and rethrow its exception.</summary>
         static IEnumerator Wait(Task task)
         {
-            while (!task.IsCompleted) yield return null;
-            if (task.IsFaulted) throw task.Exception.InnerException;
+            while (!task.IsCompleted)
+            {
+                yield return null;
+            }
+
+            if (task.IsFaulted)
+            {
+                throw task.Exception.InnerException;
+            }
         }
 
         [UnityTest]
@@ -128,7 +135,11 @@ namespace AddrKit.Tests
         {
             LogAssert.ignoreFailingMessages = true;   // Addressables also logs the failure itself
             var task = Addr.Load<GameObject>("tests/cub");
-            while (!task.IsCompleted) yield return null;
+            while (!task.IsCompleted)
+            {
+                yield return null;
+            }
+
             LogAssert.ignoreFailingMessages = false;
 
             Assert.IsTrue(task.IsFaulted);
@@ -151,7 +162,7 @@ namespace AddrKit.Tests
         public IEnumerator Preload_ReportsProgress_AndCompletes()
         {
             float last = -1f;
-            yield return Wait(Addr.Preload(TestKeys.Label, p => last = p));
+            yield return Wait(Addr.Preload(TestKeys.Label, progress => last = progress));
 
             Assert.AreEqual(1f, last, 0.0001f);
         }
@@ -173,10 +184,17 @@ namespace AddrKit.Tests
             int before = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Length;
             var scope = new AddrScope("Mid");
             var task = Addr.Spawn(TestKeys.Cube, Vector3.zero, Quaternion.identity, scope);
-            if (task.IsCompleted) Assert.Inconclusive("Load finished synchronously; cannot test in-flight release.");
+            if (task.IsCompleted)
+            {
+                Assert.Inconclusive("Load finished synchronously; cannot test in-flight release.");
+            }
 
             scope.Dispose();                       // owner goes away while the load is in flight
-            while (!task.IsCompleted) yield return null;
+            while (!task.IsCompleted)
+            {
+                yield return null;
+            }
+
             yield return null;
 
             Assert.IsFalse(task.IsFaulted, task.Exception?.InnerException?.Message);
@@ -191,10 +209,16 @@ namespace AddrKit.Tests
         {
             var scope = new AddrScope("Mid");
             var task = Addr.Load<GameObject>(TestKeys.Cube, scope);
-            if (task.IsCompleted) Assert.Inconclusive("Load finished synchronously.");
+            if (task.IsCompleted)
+            {
+                Assert.Inconclusive("Load finished synchronously.");
+            }
 
             scope.Dispose();
-            while (!task.IsCompleted) yield return null;
+            while (!task.IsCompleted)
+            {
+                yield return null;
+            }
 
             Assert.IsFalse(task.IsFaulted, task.Exception?.InnerException?.Message);
             Assert.AreEqual(0, Addr.Snapshot().Count);
@@ -214,14 +238,14 @@ namespace AddrKit.Tests
         [UnityTest]
         public IEnumerator SharedAsset_ReleasingOneOwner_KeepsItAliveForTheOther()
         {
-            var a = new AddrScope("A");
-            var b = new AddrScope("B");
-            var taskA = Addr.Load<GameObject>(TestKeys.Cube, a);
-            var taskB = Addr.Load<GameObject>(TestKeys.Cube, b);
+            var scopeA = new AddrScope("A");
+            var scopeB = new AddrScope("B");
+            var taskA = Addr.Load<GameObject>(TestKeys.Cube, scopeA);
+            var taskB = Addr.Load<GameObject>(TestKeys.Cube, scopeB);
             yield return Wait(taskA);
             yield return Wait(taskB);
 
-            a.Dispose();
+            scopeA.Dispose();
             yield return null;
 
             Assert.IsTrue(taskB.Result != null, "B's asset must survive A's release");
@@ -232,7 +256,7 @@ namespace AddrKit.Tests
         public IEnumerator RepeatedSpawnDespawn_LeavesNoObjectsOrRecords()
         {
             int before = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Length;
-            for (int i = 0; i < 20; i++)
+            for (int index = 0; index < 20; index++)
             {
                 var task = Addr.Spawn(TestKeys.Sphere, Vector3.zero, Quaternion.identity);
                 yield return Wait(task);
@@ -249,10 +273,16 @@ namespace AddrKit.Tests
         {
             var cts = new System.Threading.CancellationTokenSource();
             var task = Addr.Load<GameObject>(TestKeys.Cube, null, cts.Token);
-            if (task.IsCompleted) Assert.Inconclusive("Load finished synchronously.");
+            if (task.IsCompleted)
+            {
+                Assert.Inconclusive("Load finished synchronously.");
+            }
 
             cts.Cancel();
-            while (!task.IsCompleted) yield return null;
+            while (!task.IsCompleted)
+            {
+                yield return null;
+            }
 
             Assert.IsTrue(task.IsCanceled, "Cancelled loads must surface as cancelled tasks");
             Assert.AreEqual(0, Addr.Snapshot().Count);
@@ -284,7 +314,10 @@ namespace AddrKit.Tests
             yield return null;
 
             Assert.AreEqual(0, Addr.Snapshot().Count);
-            foreach (var go in task.Result) Assert.IsTrue(go == null, "Instances should be destroyed with the scope");
+            foreach (var go in task.Result)
+            {
+                Assert.IsTrue(go == null, "Instances should be destroyed with the scope");
+            }
         }
     }
 }

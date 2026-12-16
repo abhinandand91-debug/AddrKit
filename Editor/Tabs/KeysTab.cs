@@ -23,7 +23,10 @@ namespace AddrKit.Editor
             {
                 using (new AddrGUI.CardScope("Not set up yet"))
                 {
-                    if (AddrGUI.PrimaryButton("Set Up AddrKit")) AddrKitSetup.RunSetup();
+                    if (AddrGUI.PrimaryButton("Set Up AddrKit"))
+                    {
+                        AddrKitSetup.RunSetup();
+                    }
                 }
                 return;
             }
@@ -31,7 +34,7 @@ namespace AddrKit.Editor
             string source = KeyGenerator.BuildSourceFromProject(settings, addr);
             bool exists = File.Exists(addr.keysOutputPath);
             bool upToDate = exists && File.ReadAllText(addr.keysOutputPath) == source;
-            int keyCount = source.Split('\n').Count(l => l.Contains("public const string"));
+            int keyCount = source.Split('\n').Count(line => line.Contains("public const string"));
 
             using (new AddrGUI.CardScope())
             {
@@ -42,22 +45,35 @@ namespace AddrKit.Editor
                     GUILayout.Label(addr.keysOutputPath, AddrGUI.Hint);
                     GUILayout.FlexibleSpace();
                     if (exists && GUILayout.Button("Select", EditorStyles.miniButton, GUILayout.Width(50)))
+                    {
                         Selection.activeObject = AssetDatabase.LoadAssetAtPath<Object>(addr.keysOutputPath);
+                    }
+
                     if (GUILayout.Button(upToDate ? "Regenerate" : "Generate now", EditorStyles.miniButton, GUILayout.Width(86)))
+                    {
                         AddrKitSetup.GenerateKeys();
+                    }
                 }
             }
 
             using (new AddrGUI.CardScope("Options"))
             {
                 if (settingsEditor == null || settingsEditor.target != addr)
+                {
                     settingsEditor = UnityEditor.Editor.CreateEditor(addr);
+                }
 
                 settingsEditor.serializedObject.Update();
                 EditorGUI.BeginChangeCheck();
                 foreach (string name in new[] { "autoGenerateKeys", "keysOutputPath", "keysNamespace", "autoApplyRules" })
+                {
                     EditorGUILayout.PropertyField(settingsEditor.serializedObject.FindProperty(name));
-                if (EditorGUI.EndChangeCheck()) settingsEditor.serializedObject.ApplyModifiedProperties();
+                }
+
+                if (EditorGUI.EndChangeCheck())
+                {
+                    settingsEditor.serializedObject.ApplyModifiedProperties();
+                }
             }
 
             using (new AddrGUI.CardScope("Preview"))

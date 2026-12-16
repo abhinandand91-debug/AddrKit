@@ -22,7 +22,13 @@ namespace AddrKit.Editor
             if (settings == null)
             {
                 using (new AddrGUI.CardScope("Not set up yet"))
-                    if (AddrGUI.PrimaryButton("Set Up AddrKit")) AddrKitSetup.RunSetup();
+                {
+                    if (AddrGUI.PrimaryButton("Set Up AddrKit"))
+                    {
+                        AddrKitSetup.RunSetup();
+                    }
+                }
+
                 return;
             }
 
@@ -39,18 +45,21 @@ namespace AddrKit.Editor
 
                 var names = new List<string>();
                 var indices = new List<int>();
-                for (int i = 0; i < settings.DataBuilders.Count; i++)
+                for (int dataBuilderIndex = 0; dataBuilderIndex < settings.DataBuilders.Count; dataBuilderIndex++)
                 {
-                    if (settings.DataBuilders[i] is IDataBuilder builder && builder.CanBuildData<AddressablesPlayModeBuildResult>())
+                    if (settings.DataBuilders[dataBuilderIndex] is IDataBuilder builder && builder.CanBuildData<AddressablesPlayModeBuildResult>())
                     {
                         names.Add(builder.Name);
-                        indices.Add(i);
+                        indices.Add(dataBuilderIndex);
                     }
                 }
 
                 int current = Mathf.Max(0, indices.IndexOf(settings.ActivePlayModeDataBuilderIndex));
                 int chosen = EditorGUILayout.Popup(current, names.ToArray());
-                if (chosen != current) settings.ActivePlayModeDataBuilderIndex = indices[chosen];
+                if (chosen != current)
+                {
+                    settings.ActivePlayModeDataBuilderIndex = indices[chosen];
+                }
 
                 string active = names.Count > 0 ? names[Mathf.Clamp(chosen, 0, names.Count - 1)] : "";
                 GUILayout.Label(active.Contains("Existing")
@@ -65,8 +74,15 @@ namespace AddrKit.Editor
             {
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (AddrGUI.PrimaryButton("Build Content", 30)) AddrKitSetup.BuildContent();
-                    if (AddrGUI.Button("Clean Build Cache", 30, GUILayout.Width(130))) AddressableAssetSettings.CleanPlayerContent();
+                    if (AddrGUI.PrimaryButton("Build Content", 30))
+                    {
+                        AddrKitSetup.BuildContent();
+                    }
+
+                    if (AddrGUI.Button("Clean Build Cache", 30, GUILayout.Width(130)))
+                    {
+                        AddressableAssetSettings.CleanPlayerContent();
+                    }
                 }
                 GUILayout.Label("Build content before making a player build, and before testing with \"Use Existing Build\".", AddrGUI.Hint);
             }
@@ -89,8 +105,15 @@ namespace AddrKit.Editor
                 remoteUrl = EditorGUILayout.TextField("Server URL", remoteUrl);
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (AddrGUI.Button("Turn Remote On", 24)) RemoteSetup.Configure(settings, true, remoteUrl);
-                    if (AddrGUI.Button("Turn Remote Off", 24)) RemoteSetup.Configure(settings, false, remoteUrl);
+                    if (AddrGUI.Button("Turn Remote On", 24))
+                    {
+                        RemoteSetup.Configure(settings, true, remoteUrl);
+                    }
+
+                    if (AddrGUI.Button("Turn Remote Off", 24))
+                    {
+                        RemoteSetup.Configure(settings, false, remoteUrl);
+                    }
                 }
 
                 AddrGUI.Separator();
@@ -98,13 +121,21 @@ namespace AddrKit.Editor
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     using (new EditorGUI.DisabledScope(LocalContentServer.IsRunning))
+                    {
                         if (AddrGUI.Button("Start Local Server", 24))
                         {
                             System.IO.Directory.CreateDirectory(RemoteSetup.ServerFolder);
                             LocalContentServer.Start(RemoteSetup.ServerFolder, port);
                         }
+                    }
+
                     using (new EditorGUI.DisabledScope(!LocalContentServer.IsRunning))
-                        if (AddrGUI.Button("Stop Server", 24)) LocalContentServer.Stop();
+                    {
+                        if (AddrGUI.Button("Stop Server", 24))
+                        {
+                            LocalContentServer.Stop();
+                        }
+                    }
                 }
                 GUILayout.Label($"Serves the {RemoteSetup.ServerFolder}/ folder. For production, upload it to your CDN and put that URL above.", AddrGUI.Hint);
             }

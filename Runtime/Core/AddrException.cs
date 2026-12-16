@@ -23,10 +23,13 @@ namespace AddrKit
             string reason = cause?.Message ?? "unknown error";
             string message = $"Could not load '{text}': {reason}";
 
-            if (key is string s)
+            if (key is string textKey)
             {
-                var hints = AddrKeyMatcher.Closest(s, AddrKeyMatcher.AllKnownKeys());
-                if (hints.Count > 0) message += $"\nDid you mean: {string.Join(", ", hints)}?";
+                var hints = AddrKeyMatcher.Closest(textKey, AddrKeyMatcher.AllKnownKeys());
+                if (hints.Count > 0)
+                {
+                    message += $"\nDid you mean: {string.Join(", ", hints)}?";
+                }
             }
             return new AddrException(text, message, cause);
         }
@@ -41,7 +44,12 @@ namespace AddrKit
             foreach (var locator in UnityEngine.AddressableAssets.Addressables.ResourceLocators)
             {
                 foreach (var key in locator.Keys)
-                    if (key is string s) yield return s;
+                {
+                    if (key is string textKey)
+                    {
+                        yield return textKey;
+                    }
+                }
             }
         }
 
@@ -54,40 +62,60 @@ namespace AddrKit
             foreach (var candidate in candidates)
             {
                 int distance = Distance(key.ToLowerInvariant(), candidate.ToLowerInvariant());
-                if (distance <= allowed) scored.Add((candidate, distance));
+                if (distance <= allowed)
+                {
+                    scored.Add((candidate, distance));
+                }
             }
 
-            scored.Sort((a, b) => a.distance.CompareTo(b.distance));
+            scored.Sort((left, right) => left.distance.CompareTo(right.distance));
             var result = new List<string>();
             foreach (var item in scored)
             {
-                if (result.Count == max) break;
-                if (item.text != key && !result.Contains(item.text)) result.Add(item.text);
+                if (result.Count == max)
+                {
+                    break;
+                }
+
+                if (item.text != key && !result.Contains(item.text))
+                {
+                    result.Add(item.text);
+                }
             }
             return result;
         }
 
         /// <summary>Levenshtein edit distance.</summary>
-        public static int Distance(string a, string b)
+        public static int Distance(string source, string target)
         {
-            if (a.Length == 0) return b.Length;
-            if (b.Length == 0) return a.Length;
-
-            var previous = new int[b.Length + 1];
-            var current = new int[b.Length + 1];
-            for (int j = 0; j <= b.Length; j++) previous[j] = j;
-
-            for (int i = 1; i <= a.Length; i++)
+            if (source.Length == 0)
             {
-                current[0] = i;
-                for (int j = 1; j <= b.Length; j++)
+                return target.Length;
+            }
+
+            if (target.Length == 0)
+            {
+                return source.Length;
+            }
+
+            var previous = new int[target.Length + 1];
+            var current = new int[target.Length + 1];
+            for (int column = 0; column <= target.Length; column++)
+            {
+                previous[column] = column;
+            }
+
+            for (int row = 1; row <= source.Length; row++)
+            {
+                current[0] = row;
+                for (int column = 1; column <= target.Length; column++)
                 {
-                    int cost = a[i - 1] == b[j - 1] ? 0 : 1;
-                    current[j] = Math.Min(Math.Min(current[j - 1] + 1, previous[j] + 1), previous[j - 1] + cost);
+                    int cost = source[row - 1] == target[column - 1] ? 0 : 1;
+                    current[column] = Math.Min(Math.Min(current[column - 1] + 1, previous[column] + 1), previous[column - 1] + cost);
                 }
                 (previous, current) = (current, previous);
             }
-            return previous[b.Length];
+            return previous[target.Length];
         }
     }
 }

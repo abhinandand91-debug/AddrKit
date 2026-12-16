@@ -79,9 +79,9 @@ namespace AddrKit.Tests
         [Test]
         public void BuildSource_IsDeterministic_RegardlessOfInputOrder()
         {
-            var a = KeyGenerator.BuildSource(new[] { "Z/b", "A/c", "A/a", "M" }, new[] { "y", "x" }, "G");
-            var b = KeyGenerator.BuildSource(new[] { "M", "A/a", "Z/b", "A/c", "A/a" }, new[] { "x", "y" }, "G");
-            Assert.AreEqual(a, b);
+            var firstSource = KeyGenerator.BuildSource(new[] { "Z/b", "A/c", "A/a", "M" }, new[] { "y", "x" }, "G");
+            var secondSource = KeyGenerator.BuildSource(new[] { "M", "A/a", "Z/b", "A/c", "A/a" }, new[] { "x", "y" }, "G");
+            Assert.AreEqual(firstSource, secondSource);
         }
     }
 }

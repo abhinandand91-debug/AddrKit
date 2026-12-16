@@ -38,39 +38,69 @@ namespace AddrKit.Editor
             var settings = AddrEditorUtil.AddressablesSettings;
             if (settings == null)
             {
-                if (!quiet) Debug.LogWarning("[AddrKit] Addressables is not set up. Run Tools > AddrKit > Run Setup.");
+                if (!quiet)
+                {
+                    Debug.LogWarning("[AddrKit] Addressables is not set up. Run Tools > AddrKit > Run Setup.");
+                }
+
                 return;
             }
 
             foreach (var ruleSet in AddrEditorUtil.FindAll<AddrRuleSet>())
             {
                 ApplyReport report = RuleApplier.Apply(ruleSet, settings);
-                foreach (string warning in report.Warnings) Debug.LogWarning("[AddrKit] " + warning, ruleSet);
-                if (!quiet || report.Added + report.Updated > 0) Debug.Log("[AddrKit] " + report, ruleSet);
+                foreach (string warning in report.Warnings)
+                {
+                    Debug.LogWarning("[AddrKit] " + warning, ruleSet);
+                }
+
+                if (!quiet || report.Added + report.Updated > 0)
+                {
+                    Debug.Log("[AddrKit] " + report, ruleSet);
+                }
             }
 
             // New addresses should show up in Keys right away.
             var addr = AddrEditorUtil.FindAddrSettings();
-            if (addr != null && addr.autoGenerateKeys) KeyGenerator.Generate();
+            if (addr != null && addr.autoGenerateKeys)
+            {
+                KeyGenerator.Generate();
+            }
         }
 
         [MenuItem("Tools/AddrKit/Generate Keys", priority = 12)]
         public static void GenerateKeys()
         {
             bool written = KeyGenerator.Generate();
+            if (!written)
+            {
+                Debug.Log("[AddrKit] Keys are already up to date.");
+                return;
+            }
             var addr = AddrEditorUtil.FindAddrSettings();
-            Debug.Log(written ? $"[AddrKit] Keys written to {addr?.keysOutputPath}" : "[AddrKit] Keys are already up to date.");
+            string outputPath = addr != null ? addr.keysOutputPath : null;
+            Debug.Log($"[AddrKit] Keys written to {outputPath}");
         }
 
         [MenuItem("Tools/AddrKit/Build Content", priority = 20)]
         public static void BuildContent()
         {
             var settings = AddrEditorUtil.AddressablesSettings;
-            if (settings == null) { Debug.LogWarning("[AddrKit] Addressables is not set up."); return; }
+            if (settings == null)
+            {
+                Debug.LogWarning("[AddrKit] Addressables is not set up.");
+                return;
+            }
 
             UnityEditor.AddressableAssets.Settings.AddressableAssetSettings.BuildPlayerContent(out var result);
-            if (string.IsNullOrEmpty(result.Error)) Debug.Log($"[AddrKit] Content built in {result.Duration:0.0}s → {result.OutputPath}");
-            else Debug.LogError("[AddrKit] Content build failed: " + result.Error);
+            if (string.IsNullOrEmpty(result.Error))
+            {
+                Debug.Log($"[AddrKit] Content built in {result.Duration:0.0}s → {result.OutputPath}");
+            }
+            else
+            {
+                Debug.LogError("[AddrKit] Content build failed: " + result.Error);
+            }
         }
     }
 }

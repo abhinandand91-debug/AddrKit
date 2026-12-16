@@ -17,7 +17,8 @@ namespace AddrKit.Samples
             try
             {
                 GameObject instance = await Addr.Spawn(prefabKey, transform.position, Quaternion.identity, owner: this);
-                if (instance != null) Debug.Log($"Spawned {instance.name}");   // null means this object was destroyed meanwhile
+                if (instance != null)
+                    Debug.Log($"Spawned {instance.name}");   // null means this object was destroyed meanwhile
             }
             catch (AddrException e)
             {

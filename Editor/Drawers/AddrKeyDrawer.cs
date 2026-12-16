@@ -36,14 +36,19 @@ namespace AddrKit.Editor
 
             bool missing = !string.IsNullOrEmpty(property.stringValue) && !keys.Contains(property.stringValue);
             Color previous = GUI.contentColor;
-            if (missing) GUI.contentColor = MissingColor;
+            if (missing)
+            {
+                GUI.contentColor = MissingColor;
+            }
 
             var content = new GUIContent(label.text, "Pick an Addressables address. Red means it does not exist.");
             property.stringValue = EditorGUI.TextField(fieldRect, content, property.stringValue);
             GUI.contentColor = previous;
 
             if (EditorGUI.DropdownButton(buttonRect, GUIContent.none, FocusType.Keyboard))
+            {
                 ShowMenu(buttonRect, property, keys);
+            }
 
             if (missing)
             {
@@ -57,7 +62,10 @@ namespace AddrKit.Editor
         static void ShowMenu(Rect buttonRect, SerializedProperty property, List<string> keys)
         {
             var menu = new GenericMenu();
-            if (keys.Count == 0) menu.AddDisabledItem(new GUIContent("No addresses found. Run Tools > AddrKit > Run Setup"));
+            if (keys.Count == 0)
+            {
+                menu.AddDisabledItem(new GUIContent("No addresses found. Run Tools > AddrKit > Run Setup"));
+            }
 
             // Copy: the menu callback runs after OnGUI returns.
             SerializedProperty target = property.Copy();
@@ -75,7 +83,11 @@ namespace AddrKit.Editor
 
         bool IsMissing(SerializedProperty property)
         {
-            if (property.propertyType != SerializedPropertyType.String || string.IsNullOrEmpty(property.stringValue)) return false;
+            if (property.propertyType != SerializedPropertyType.String || string.IsNullOrEmpty(property.stringValue))
+            {
+                return false;
+            }
+
             return !CollectKeys(((AddrKeyAttribute)attribute).Label).Contains(property.stringValue);
         }
 
@@ -86,7 +98,9 @@ namespace AddrKit.Editor
         {
             string cacheKey = label ?? "";
             if (cache.TryGetValue(cacheKey, out var hit) && EditorApplication.timeSinceStartup - hit.time < 1.0)
+            {
                 return hit.keys;
+            }
 
             List<string> keys = BuildKeys(label);
             cache[cacheKey] = (EditorApplication.timeSinceStartup, keys);
@@ -97,11 +111,18 @@ namespace AddrKit.Editor
         {
             var keys = new List<string>();
             var settings = AddrEditorUtil.AddressablesSettings;
-            if (settings == null) return keys;
+            if (settings == null)
+            {
+                return keys;
+            }
 
             foreach (var entry in AddrEditorUtil.AllEntries(settings))
+            {
                 if (string.IsNullOrEmpty(label) || entry.labels.Contains(label))
+                {
                     keys.Add(entry.address);
+                }
+            }
 
             keys.Sort();
             return keys;
